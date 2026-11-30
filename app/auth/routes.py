@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, redirect, url_for, flash
 from flask_login import login_user, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
+
 from app import db
 from app.models import User
 from app.auth.forms import RegistrationForm, LoginForm
@@ -8,14 +9,23 @@ from app.auth.forms import RegistrationForm, LoginForm
 auth = Blueprint("auth", __name__)
 
 
+def get_dashboard_url(role):
+    if role == "admin":
+        return url_for("admin.dashboard")
+
+    return url_for("main.index")
+
+
 @auth.route("/register", methods=["GET", "POST"])
 def register():
     if current_user.is_authenticated:
-        return redirect(url_for("main.index"))
+        return redirect(get_dashboard_url(current_user.role))
+
     form = RegistrationForm()
 
     if form.validate_on_submit():
         email = form.email.data.strip().lower()
+
         if User.query.filter_by(email=email).first():
             flash("Email address is already registered.", "danger")
             return render_template("register.html", form=form)
@@ -48,26 +58,36 @@ def register():
 @auth.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for("main.index"))
+        return redirect(get_dashboard_url(current_user.role))
 
     form = LoginForm()
 
     if form.validate_on_submit():
         email = form.email.data.strip().lower()
-
         user = User.query.filter_by(email=email).first()
 
         if user and check_password_hash(user.password, form.password.data):
-            if user.status == "pending":
+
+            if user.role == "examiner" and user.status == "pending":
                 flash("Your examiner account is awaiting Admin approval.", "warning")
+
             elif user.status == "deactivated":
                 flash("Your account has been deactivated.", "danger")
-            elif user.status not in ["active", "approved"]:
+
+            elif user.role == "examiner" and user.status != "approved":
+                flash("Your examiner account is not approved.", "danger")
+
+            elif user.role in ["admin", "student"] and user.status != "active":
                 flash("Your account is not permitted to log in.", "danger")
+
+            elif user.role not in ["admin", "examiner", "student"]:
+                flash("Invalid account role.", "danger")
+
             else:
                 login_user(user)
                 flash(f"Welcome, {user.name}!", "success")
-                return redirect(url_for("main.index"))
+                return redirect(get_dashboard_url(user.role))
+
         else:
             flash("Invalid email or password.", "danger")
 

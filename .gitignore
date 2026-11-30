@@ -5,6 +5,7 @@ __pycache__/
 venv/
 
 .env
+.env.*
 
 instance/*
 !instance/.gitkeep
@@ -12,3 +13,10 @@ instance/*
 .pytest_cache/
 .coverage
 htmlcov/
+
+*.db
+*.db-journal
+
+admin_acc_delete_later.txt
+
+app/static/log/
