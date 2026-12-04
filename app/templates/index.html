@@ -1,18 +1,78 @@
 {% extends "base.html" %}
 
-{% block title %}Home - EMP Portal{% endblock %}
+{% block title %}Dashboard | EMP{% endblock %}
 
 {% block content %}
 
-<div class="p-4 p-md-5 bg-light rounded-3">
-    <h1>Examination Management Portal</h1>
-    <p class="lead">
-        A centralized platform for managing examinations,
-        examiner availability, student bookings and results.
-    </p>
-    <p>
-        Project initialized successfully
-    </p>
+<div class="container mt-5">
+
+    {% if current_user.is_authenticated and current_user.role == "examiner" %}
+
+        <h2>Examiner Dashboard</h2>
+        <p class="text-muted">Welcome, {{ current_user.name }}!</p>
+
+        <div class="row mt-4">
+
+            <div class="col-md-6 mb-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>My Examinations</h5>
+                        <p class="text-muted">
+                            View examinations assigned to you.
+                        </p>
+                        <span class="badge bg-secondary">Coming soon</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>My Examination Slots</h5>
+                        <p class="text-muted">
+                            Create and manage examination slots.
+                        </p>
+                        <span class="badge bg-secondary">Coming soon</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Booked Students</h5>
+                        <p class="text-muted">
+                            View students registered for your examination slots.
+                        </p>
+                        <span class="badge bg-secondary">Coming soon</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Evaluations</h5>
+                        <p class="text-muted">
+                            Evaluate students and submit examination marks.
+                        </p>
+                        <span class="badge bg-secondary">Coming soon</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <div class="p-4 bg-light rounded">
+            <h1>Examination Management Portal</h1>
+            <p>A centralized platform for managing examinations, examiner availability, student bookings and results.</p>
+            <p>Project initialized successfully.</p>
+        </div>
+
+    {% endif %}
+
 </div>
 
 {% endblock %}

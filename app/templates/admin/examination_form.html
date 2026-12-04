@@ -1,0 +1,114 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ title }} | EMP{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+
+            <h2 class="mb-4">{{ title }}</h2>
+
+            <form method="POST">
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    {{ form.course_id.label(class="form-label") }}
+                    {{ form.course_id(class="form-select") }}
+                    {% for error in form.course_id.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.name.label(class="form-label") }}
+                    {{ form.name(class="form-control") }}
+                    {% for error in form.name.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.exam_type.label(class="form-label") }}
+                    {{ form.exam_type(class="form-control", placeholder="Viva / Practical / Project Demo / Assessment") }}
+                    {% for error in form.exam_type.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.duration.label(class="form-label") }}
+                    {{ form.duration(class="form-control") }}
+                    {% for error in form.duration.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.max_marks.label(class="form-label") }}
+                    {{ form.max_marks(class="form-control") }}
+                    {% for error in form.max_marks.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <h5 class="mt-4 mb-3">Slot Creation Period</h5>
+
+                <div class="mb-3">
+                    {{ form.slot_creation_start.label(class="form-label") }}
+                    {{ form.slot_creation_start(class="form-control") }}
+                    {% for error in form.slot_creation_start.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.slot_creation_end.label(class="form-label") }}
+                    {{ form.slot_creation_end(class="form-control") }}
+                    {% for error in form.slot_creation_end.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <h5 class="mt-4 mb-3">Student Booking Period</h5>
+
+                <div class="mb-3">
+                    {{ form.booking_start.label(class="form-label") }}
+                    {{ form.booking_start(class="form-control") }}
+                    {% for error in form.booking_start.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.booking_end.label(class="form-label") }}
+                    {{ form.booking_end(class="form-control") }}
+                    {% for error in form.booking_end.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.status.label(class="form-label") }}
+                    {{ form.status(class="form-select") }}
+                    {% for error in form.status.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                {{ form.submit(class="btn btn-primary") }}
+
+                <a href="{{ url_for('admin.examinations') }}" class="btn btn-secondary">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+

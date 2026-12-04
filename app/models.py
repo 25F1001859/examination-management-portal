@@ -104,3 +104,6 @@ class Evaluation(db.Model):
 @login_manager.user_loader
 def load_user(user_id):
     return db.session.get(User, int(user_id))
+
+examination_examiners = db.Table("examination_examiners", db.Column("exam_id", db.Integer, db.ForeignKey("examinations.id"), primary_key = True), db.Column("examiner_id", db.Integer, db.ForeignKey("users.id"), primary_key= True))
+
