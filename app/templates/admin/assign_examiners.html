@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Assign Examiners{% endblock %}
+
+{% block content %}
+
+<h2>Assign Examiners</h2>
+
+<p class="text-muted">
+    Examination: {{ exam.name }}
+</p>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <h5 class="mb-3">Select Approved Examiners</h5>
+
+            {% for examiner in examiners %}
+            <div class="form-check mb-3">
+
+                <input class="form-check-input" type="checkbox" name="examiner_ids" value="{{ examiner.id }}" id="examiner{{ examiner.id }}" {% if examiner in exam.examiners %}checked{% endif %}>
+
+                <label class="form-check-label" for="examiner{{ examiner.id }}">
+                    {{ examiner.name }}
+                    <span class="text-muted">({{ examiner.department or "No department" }})</span>
+                </label>
+
+            </div>
+            {% else %}
+                <p class="text-muted">No approved examiners are available.</p>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary mt-3">
+                Save Assignments
+            </button>
+
+            <a href="{{ url_for('admin.examinations') }}" class="btn btn-secondary mt-3">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

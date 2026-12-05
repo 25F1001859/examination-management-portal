@@ -3,6 +3,7 @@ from app import db
 from flask_login import UserMixin
 from app import login_manager
 
+examination_examiners = db.Table("examination_examiners", db.Column("exam_id", db.Integer, db.ForeignKey("examinations.id"), primary_key=True), db.Column("examiner_id", db.Integer, db.ForeignKey("users.id"), primary_key=True))
 
 class User(UserMixin, db.Model):
     __tablename__ = "users"
@@ -43,6 +44,7 @@ class Examination(db.Model):
     booking_end = db.Column(db.DateTime)
     status = db.Column(db.String(30), default="draft") #draft, slot creation, open booking, closed, completed
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    examiners = db.relationship("User", secondary=examination_examiners, backref="assigned_examinations", lazy=True)
 
 class Rubric(db.Model):
     __tablename__ = "rubrics"
@@ -105,5 +107,4 @@ class Evaluation(db.Model):
 def load_user(user_id):
     return db.session.get(User, int(user_id))
 
-examination_examiners = db.Table("examination_examiners", db.Column("exam_id", db.Integer, db.ForeignKey("examinations.id"), primary_key = True), db.Column("examiner_id", db.Integer, db.ForeignKey("users.id"), primary_key= True))
 

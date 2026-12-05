@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Examination Rubrics{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Examination Rubrics</h2>
+        <p class="text-muted mb-0">{{ exam.name }}</p>
+    </div>
+
+    <a href="{{ url_for('admin.create_rubric', exam_id=exam.id) }}" class="btn btn-primary">
+        Add Criterion
+    </a>
+</div>
+
+<div class="alert alert-info">
+    Total rubric marks: <strong>{{ total_marks }}</strong> / {{ exam.max_marks }}
+</div>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>Criterion</th>
+                <th>Maximum Marks</th>
+                <th>Weightage</th>
+                <th>Description</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for rubric in rubrics %}
+            <tr>
+                <td>{{ rubric.criterion_name }}</td>
+                <td>{{ rubric.max_marks }}</td>
+                <td>{{ rubric.weightage }}</td>
+                <td>{{ rubric.description or "-" }}</td>
+                <td>
+                    <a href="{{ url_for('admin.edit_rubric', rubric_id=rubric.id) }}" class="btn btn-sm btn-warning">
+                        Edit
+                    </a>
+
+                    <form method="POST" action="{{ url_for('admin.delete_rubric', rubric_id=rubric.id) }}" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-sm btn-danger">
+                            Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="text-center text-muted">
+                    No rubric criteria created yet.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<a href="{{ url_for('admin.examinations') }}" class="btn btn-secondary">
+    Back to Examinations
+</a>
+
+{% endblock %}

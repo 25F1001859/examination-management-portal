@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, TextAreaField, SelectField, SubmitField, IntegerField
+from wtforms import StringField, TextAreaField, SelectField, SubmitField, IntegerField, FloatField
 from wtforms.validators import DataRequired, Length, Optional, NumberRange
 
 
@@ -23,3 +23,11 @@ class ExaminationForm(FlaskForm):
     booking_end = StringField("Booking Ends", validators=[DataRequired()], render_kw={"placeholder": "DD/MM/YY HH:MM"})
     status = SelectField("Status", choices=[("draft", "Draft"), ("slot creation", "Slot Creation"), ("open booking", "Open Booking"), ("closed", "Closed"), ("completed", "Completed")], validators=[DataRequired()])
     submit = SubmitField("Save Examination")
+
+class RubricForm(FlaskForm):
+    criterion_name = StringField("Criterion Name", validators=[DataRequired(), Length(max=150)])
+    max_marks = FloatField("Maximum Marks", validators=[DataRequired(), NumberRange(min=0.01)])
+    weightage = FloatField("Weightage", default=1.0, validators=[Optional(), NumberRange(min=0)])
+    description = TextAreaField("Description", validators=[Optional()])
+    submit = SubmitField("Save Criterion")
+

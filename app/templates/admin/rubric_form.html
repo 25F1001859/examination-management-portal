@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+
+                <h2>{{ title }}</h2>
+                <p class="text-muted">{{ exam.name }}</p>
+
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        {{ form.criterion_name.label(class="form-label") }}
+                        {{ form.criterion_name(class="form-control") }}
+
+                        {% for error in form.criterion_name.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.max_marks.label(class="form-label") }}
+                        {{ form.max_marks(class="form-control", step="0.01") }}
+
+                        {% for error in form.max_marks.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.weightage.label(class="form-label") }}
+                        {{ form.weightage(class="form-control", step="0.01") }}
+
+                        {% for error in form.weightage.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.description.label(class="form-label") }}
+                        {{ form.description(class="form-control", rows="3") }}
+                    </div>
+
+                    {{ form.submit(class="btn btn-primary") }}
+
+                    <a href="{{ url_for('admin.rubrics', exam_id=exam.id) }}" class="btn btn-secondary">
+                        Cancel
+                    </a>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

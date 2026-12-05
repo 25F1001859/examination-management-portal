@@ -1,26 +1,34 @@
+
 {% extends "base.html" %}
 
 {% block title %}Examinations{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
+
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2>Examination Management</h2>
-        <a href="{{ url_for('admin.create_examination') }}" class="btn btn-primary">Add Examination</a>
+        <a href="{{ url_for('admin.create_examination') }}" class="btn btn-primary">
+            Add Examination
+        </a>
     </div>
 
     <form method="GET" class="mb-3">
         <div class="input-group">
-            <input type="text" name="q" class="form-control" placeholder="Search exams or courses" value="{{ search }}">
+            <input type="text" name="q" class="form-control"
+                   placeholder="Search exams or courses" value="{{ search }}">
             <button type="submit" class="btn btn-outline-primary">Search</button>
-            <a href="{{ url_for('admin.examinations') }}" class="btn btn-outline-secondary">Clear</a>
+            <a href="{{ url_for('admin.examinations') }}" class="btn btn-outline-secondary">
+                Clear
+            </a>
         </div>
     </form>
 
     {% if exams %}
     <div class="table-responsive">
-        <table class="table table-bordered table-striped">
-            <thead>
+        <table class="table table-bordered table-striped align-middle">
+
+            <thead class="table-light">
                 <tr>
                     <th>Examination</th>
                     <th>Course</th>
@@ -28,34 +36,101 @@
                     <th>Duration</th>
                     <th>Maximum Marks</th>
                     <th>Status</th>
+                    <th>Assigned Examiners</th>
                     <th>Actions</th>
                 </tr>
             </thead>
+
             <tbody>
                 {% for exam in exams %}
                 <tr>
                     <td>{{ exam.name }}</td>
-                    <td>{{ exam.course.code }} - {{ exam.course.name }}</td>
-                    <td>{{ exam.exam_type }}</td>
-                    <td>{{ exam.duration }} minutes</td>
-                    <td>{{ exam.max_marks }}</td>
-                    <td>{{ exam.status }}</td>
+
                     <td>
-                        <a href="{{ url_for('admin.edit_examination', exam_id=exam.id) }}" class="btn btn-sm btn-warning">Edit</a>
-                        <form method="POST" action="{{ url_for('admin.delete_examination', exam_id=exam.id) }}" class="d-inline">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this examination?')">Delete</button>
-                        </form>
+                        {{ exam.course.code }} - {{ exam.course.name }}
+                    </td>
+
+                    <td>{{ exam.exam_type }}</td>
+
+                    <td>{{ exam.duration }} minutes</td>
+
+                    <td>{{ exam.max_marks }}</td>
+
+                    <td>
+                        {% if exam.status == "completed" %}
+                            <span class="badge bg-success">Completed</span>
+                        {% elif exam.status == "closed" %}
+                            <span class="badge bg-secondary">Closed</span>
+                        {% elif exam.status == "open booking" %}
+                            <span class="badge bg-primary">Booking Open</span>
+                        {% elif exam.status == "slot creation" %}
+                            <span class="badge bg-info text-dark">Slot Creation</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">{{ exam.status|title }}</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if exam.examiners %}
+                            {% for examiner in exam.examiners %}
+                                <span class="badge bg-info text-dark mb-1">
+                                    {{ examiner.name }}
+                                </span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted">Not assigned</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div class="d-flex flex-wrap gap-1">
+
+                            <a href="{{ url_for('admin.edit_examination', exam_id=exam.id) }}"
+                               class="btn btn-sm btn-warning">
+                                Edit
+                            </a>
+
+                            <a href="{{ url_for('admin.rubrics', exam_id=exam.id) }}"
+                               class="btn btn-sm btn-info">
+                                Rubrics
+                            </a>
+
+                            <a href="{{ url_for('admin.assign_examiners', exam_id=exam.id) }}"
+                               class="btn btn-sm btn-success">
+                                Assign Examiners
+                            </a>
+
+                            <form method="POST"
+                                  action="{{ url_for('admin.delete_examination', exam_id=exam.id) }}"
+                                  onsubmit="return confirm('Delete this examination?')">
+
+                                <input type="hidden" name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    Delete
+                                </button>
+                            </form>
+
+                        </div>
                     </td>
                 </tr>
                 {% endfor %}
             </tbody>
+
         </table>
     </div>
+
     {% else %}
-    <p>No examinations found.</p>
+        <div class="alert alert-info">
+            No examinations found.
+        </div>
     {% endif %}
 
-    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary mt-2">Back to Dashboard</a>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary mt-2">
+        Back to Dashboard
+    </a>
+
 </div>
 {% endblock %}
+

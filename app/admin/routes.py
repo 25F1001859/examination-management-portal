@@ -2,9 +2,9 @@ from datetime import datetime
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from sqlalchemy import or_
 from app import db
-from app.models import Course, Examination, User
+from app.models import Course, Examination, User, Rubric, Evaluation, Booking, Slot
 from app.decorators import role_required
-from app.admin.forms import CourseForm, ExaminationForm
+from app.admin.forms import CourseForm, ExaminationForm, RubricForm
 
 admin = Blueprint("admin", __name__)
 
@@ -66,6 +66,9 @@ def fill_examination(exam, form, times):
     exam.booking_end = times[3]
     exam.status = form.status.data
 
+def exam_has_evaluations(exam_id):
+    evaluation = (Evaluation.query.join(Booking).join(Slot).filter(Slot.exam_id == exam_id).first())
+    return evaluation is not None
 
 @admin.route("/dashboard")
 @role_required("admin")
@@ -260,3 +263,109 @@ def reactivate_examiner(examiner_id):
     db.session.commit()
     flash(f"{examiner.name}'s account has been reactivated.", "success")
     return redirect(url_for("admin.examiners"))
+
+# ---------------- RUBRIC MANAGEMENT ----------------
+
+@admin.route("/examinations/<int:exam_id>/rubrics")
+@role_required("admin")
+def rubrics(exam_id):
+    exam = Examination.query.get_or_404(exam_id)
+    rubric_list = Rubric.query.filter_by(exam_id=exam.id).all()
+
+    total_marks = sum(r.max_marks for r in rubric_list)
+
+    return render_template("admin/rubrics.html", exam=exam, rubrics=rubric_list, total_marks=total_marks)
+
+
+@admin.route("/examinations/<int:exam_id>/rubrics/new", methods=["GET", "POST"])
+@role_required("admin")
+def create_rubric(exam_id):
+    exam = Examination.query.get_or_404(exam_id)
+    form = RubricForm()
+
+    if exam_has_evaluations(exam.id):
+        flash("Rubrics cannot be changed after evaluations have been submitted.", "warning")
+        return redirect(url_for("admin.rubrics", exam_id=exam.id))
+
+    if form.validate_on_submit():
+        current_total = sum(r.max_marks for r in exam.rubrics)
+
+        if current_total + form.max_marks.data > exam.max_marks:
+            flash("Total rubric marks cannot exceed the examination maximum marks.", "danger")
+        else:
+            rubric = Rubric(exam_id=exam.id, criterion_name=form.criterion_name.data.strip(), max_marks=form.max_marks.data, weightage=form.weightage.data or 1.0, description=form.description.data)
+            db.session.add(rubric)
+            db.session.commit()
+
+            flash("Rubric criterion added successfully.", "success")
+            return redirect(url_for("admin.rubrics", exam_id=exam.id))
+
+    return render_template("admin/rubric_form.html", form=form, title="Add Rubric Criterion", exam=exam)
+
+
+@admin.route("/rubrics/<int:rubric_id>/edit", methods=["GET", "POST"])
+@role_required("admin")
+def edit_rubric(rubric_id):
+    rubric = Rubric.query.get_or_404(rubric_id)
+    exam = Examination.query.get_or_404(rubric.exam_id)
+    form = RubricForm(obj=rubric)
+
+    if exam_has_evaluations(exam.id):
+        flash("Rubrics cannot be changed after evaluations have been submitted.", "warning")
+        return redirect(url_for("admin.rubrics", exam_id=exam.id))
+
+    if form.validate_on_submit():
+        other_total = sum(r.max_marks for r in exam.rubrics if r.id != rubric.id)
+
+        if other_total + form.max_marks.data > exam.max_marks:
+            flash("Total rubric marks cannot exceed the examination maximum marks.", "danger")
+        else:
+            rubric.criterion_name = form.criterion_name.data.strip()
+            rubric.max_marks = form.max_marks.data
+            rubric.weightage = form.weightage.data or 1.0
+            rubric.description = form.description.data
+
+            db.session.commit()
+
+            flash("Rubric criterion updated successfully.", "success")
+            return redirect(url_for("admin.rubrics", exam_id=exam.id))
+
+    return render_template("admin/rubric_form.html", form=form, title="Edit Rubric Criterion", exam=exam)
+
+
+@admin.route("/rubrics/<int:rubric_id>/delete", methods=["POST"])
+@role_required("admin")
+def delete_rubric(rubric_id):
+    rubric = Rubric.query.get_or_404(rubric_id)
+    exam_id = rubric.exam_id
+
+    if exam_has_evaluations(exam_id):
+        flash("Rubrics cannot be deleted after evaluations have been submitted.", "warning")
+    else:
+        db.session.delete(rubric)
+        db.session.commit()
+        flash("Rubric criterion deleted.", "success")
+
+    return redirect(url_for("admin.rubrics", exam_id=exam_id))
+
+
+# ---------------- EXAMINER ASSIGNMENT ----------------
+
+@admin.route("/examinations/<int:exam_id>/assign-examiners", methods=["GET", "POST"])
+@role_required("admin")
+def assign_examiners(exam_id):
+    exam = Examination.query.get_or_404(exam_id)
+
+    available_examiners = User.query.filter_by(role="examiner", status="approved").order_by(User.name).all()
+
+    if request.method == "POST":
+        selected_ids = request.form.getlist("examiner_ids", type=int)
+
+        exam.examiners = [examiner for examiner in available_examiners if examiner.id in selected_ids]
+
+        db.session.commit()
+
+        flash("Examiner assignments updated successfully.", "success")
+        return redirect(url_for("admin.examinations"))
+
+    return render_template("admin/assign_examiners.html", exam=exam, examiners=available_examiners)
