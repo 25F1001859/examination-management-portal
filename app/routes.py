@@ -11,6 +11,8 @@ def index():
             return redirect(url_for("admin.dashboard"))
         if current_user.role == "examiner":
             return redirect(url_for("examiner.dashboard"))
+        if current_user.role == "student":
+            return redirect(url_for("student.dashboard"))
 
     return render_template("index.html")
 

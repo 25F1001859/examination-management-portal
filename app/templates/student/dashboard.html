@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Student Dashboard</h2>
+    <p class="text-muted">Welcome, {{ current_user.name }}!</p>
+
+    <div class="row g-3 mt-2">
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Available Examinations</h6>
+                    <h2>{{ available_exam_count }}</h2>
+                    <a href="{{ url_for('student.examinations') }}" class="btn btn-primary btn-sm">Browse Examinations</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Active Bookings</h6>
+                    <h2>{{ active_bookings }}</h2>
+                    <a href="{{ url_for('student.bookings') }}" class="btn btn-outline-primary btn-sm">My Bookings</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Published Results</h6>
+                    <h2>{{ published_results }}</h2>
+                    <a href="{{ url_for('student.bookings') }}" class="btn btn-outline-primary btn-sm">View Results</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="mt-5 mb-3">Upcoming Examinations</h4>
+
+    {% if upcoming_bookings %}
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead class="table-light">
+                <tr>
+                    <th>Examination</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Examiner</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in upcoming_bookings %}
+                <tr>
+                    <td>{{ booking.slot.examination.name }}</td>
+                    <td>{{ booking.slot.date.strftime("%d/%m/%y") }}</td>
+                    <td>{{ booking.slot.start_time.strftime("%H:%M") }} - {{ booking.slot.end_time.strftime("%H:%M") }}</td>
+                    <td>{{ booking.slot.examiner.name }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="alert alert-info">You have no upcoming examinations.</div>
+    {% endif %}
+</div>
+{% endblock %}

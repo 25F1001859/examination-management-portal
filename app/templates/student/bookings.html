@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>My Bookings and Results</h2>
+
+    {% if bookings %}
+    <div class="table-responsive mt-3">
+        <table class="table table-bordered table-striped align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Examination</th>
+                    <th>Course</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Examiner</th>
+                    <th>Booking Status</th>
+                    <th>Result</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr>
+                    <td>{{ booking.slot.examination.name }}</td>
+                    <td>{{ booking.slot.examination.course.code }}</td>
+                    <td>{{ booking.slot.date.strftime("%d/%m/%y") }}</td>
+                    <td>{{ booking.slot.start_time.strftime("%H:%M") }} - {{ booking.slot.end_time.strftime("%H:%M") }}</td>
+                    <td>{{ booking.slot.examiner.name }}</td>
+                    <td>
+                        {% if booking.status == "booked" %}
+                            <span class="badge bg-success">Booked</span>
+                        {% elif booking.status == "cancelled" %}
+                            <span class="badge bg-secondary">Cancelled</span>
+                        {% else %}
+                            <span class="badge bg-info">{{ booking.status|title }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if booking.evaluation and booking.evaluation.published %}
+                            <strong>{{ booking.evaluation.marks }}</strong> / {{ booking.slot.examination.max_marks }}
+                            {% if booking.evaluation.remarks %}
+                                <div class="small text-muted">{{ booking.evaluation.remarks }}</div>
+                            {% endif %}
+                        {% elif booking.evaluation %}
+                            <span class="text-muted">Awaiting publication</span>
+                        {% else %}
+                            <span class="text-muted">Not evaluated</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if booking.status == "booked" and booking.slot.examination.booking_end and now <= booking.slot.examination.booking_end %}
+                            <form method="POST" action="{{ url_for('student.cancel_booking', booking_id=booking.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                            </form>
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="alert alert-info">You haven't made any examination bookings yet.</div>
+    {% endif %}
+</div>
+{% endblock %}

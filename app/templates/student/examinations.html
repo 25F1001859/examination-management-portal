@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Available Examinations{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Available Examinations</h2>
+    <p class="text-muted">Examinations currently accepting bookings.</p>
+
+    <form method="GET" class="mb-3">
+        <div class="row g-2">
+            <div class="col-md-6">
+                <input type="text" name="q" class="form-control" placeholder="Search by examination, course or type" value="{{ search }}">
+            </div>
+            <div class="col-md-3">
+                <select name="type" class="form-select">
+                    <option value="">All Types</option>
+                    {% for type in ["Viva", "Practical", "Project Demo", "Assessment"] %}
+                        <option value="{{ type }}" {% if exam_type == type %}selected{% endif %}>{{ type }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary">Search / Filter</button>
+                <a href="{{ url_for('student.examinations') }}" class="btn btn-outline-secondary">Clear</a>
+            </div>
+        </div>
+    </form>
+
+    {% if exams %}
+    <div class="row g-3">
+        {% for exam in exams %}
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5>{{ exam.name }}</h5>
+                    <p class="text-muted">{{ exam.course.code }} - {{ exam.course.name }}</p>
+                    <p class="mb-1"><strong>Type:</strong> {{ exam.exam_type }}</p>
+                    <p class="mb-1"><strong>Duration:</strong> {{ exam.duration }} minutes</p>
+                    <p class="mb-1"><strong>Maximum Marks:</strong> {{ exam.max_marks }}</p>
+                    <p class="mb-3"><strong>Booking closes:</strong> {{ exam.booking_end.strftime("%d/%m/%y %H:%M") }}</p>
+                    <a href="{{ url_for('student.examination_slots', exam_id=exam.id) }}" class="btn btn-primary">View Available Slots</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <div class="alert alert-info">No examinations are currently accepting bookings.</div>
+    {% endif %}
+</div>
+{% endblock %}

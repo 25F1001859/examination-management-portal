@@ -14,7 +14,7 @@ def get_dashboard_url(role):
         return url_for("admin.dashboard")
     if role == "examiner":
         return url_for("examiner.dashboard")
-    return url_for("main.index")
+    return url_for("student.dashboard")
 
 
 @auth.route("/register", methods=["GET", "POST"])
