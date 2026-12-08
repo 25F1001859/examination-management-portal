@@ -6,8 +6,11 @@ main = Blueprint("main", __name__)
 
 @main.route("/")
 def index():
-    if current_user.is_authenticated and current_user.role == "admin":
-        return redirect(url_for("admin.dashboard"))
+    if current_user.is_authenticated:
+        if current_user.role == "admin":
+            return redirect(url_for("admin.dashboard"))
+        if current_user.role == "examiner":
+            return redirect(url_for("examiner.dashboard"))
 
     return render_template("index.html")
 

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Examiner Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Examiner Dashboard</h2>
+    <p class="text-muted">Welcome, {{ current_user.name }}!</p>
+
+    <h4 class="mt-4 mb-3">My Assigned Examinations</h4>
+
+    <div class="row g-3">
+        {% for exam in exams %}
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5>{{ exam.name }}</h5>
+                    <p class="text-muted mb-2">{{ exam.course.code }} - {{ exam.course.name }}</p>
+
+                    <p>
+                        <strong>Type:</strong> {{ exam.exam_type }}<br>
+                        <strong>Duration:</strong> {{ exam.duration }} minutes<br>
+                        <strong>Maximum Marks:</strong> {{ exam.max_marks }}
+                    </p>
+
+                    <p class="small text-muted">
+                        Slot Creation:
+                        {{ exam.slot_creation_start.strftime("%d/%m/%y %H:%M") if exam.slot_creation_start else "Not configured" }}
+                        to
+                        {{ exam.slot_creation_end.strftime("%d/%m/%y %H:%M") if exam.slot_creation_end else "Not configured" }}
+                    </p>
+
+                    {% if exam.status == "slot creation" and exam.slot_creation_start and exam.slot_creation_end and exam.slot_creation_start <= now <= exam.slot_creation_end %}
+                        <a href="{{ url_for('examiner.create_slot', exam_id=exam.id) }}" class="btn btn-primary btn-sm">Create Slot</a>
+                    {% else %}
+                        <span class="badge bg-secondary">Slot Creation Closed</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="alert alert-info">No examinations have been assigned to you yet.</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <h4 class="mt-5 mb-3">My Recent Slots</h4>
+    <a href="{{ url_for('examiner.slots') }}" class="btn btn-outline-primary mb-3">View All My Slots</a>
+
+    <div class="row g-3">
+        {% for slot in slots[:3] %}
+        <div class="col-md-4">
+            <div class="card p-3 h-100">
+                <h6>{{ slot.examination.name }}</h6>
+                <p class="mb-1">{{ slot.date.strftime("%d/%m/%y") }}</p>
+                <p class="text-muted mb-1">{{ slot.start_time.strftime("%H:%M") }} - {{ slot.end_time.strftime("%H:%M") }}</p>
+                <span class="badge bg-secondary">{{ slot.status|title }}</span>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <p class="text-muted">You haven't created any slots yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

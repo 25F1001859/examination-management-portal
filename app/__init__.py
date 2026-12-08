@@ -24,10 +24,12 @@ def create_app():
     from app import models
     from app.auth.routes import auth
     from app.admin.routes import admin
+    from app.examiner.routes import examiner
     from app.routes import main
 
     app.register_blueprint(main)
     app.register_blueprint(auth, url_prefix="/auth")
     app.register_blueprint(admin, url_prefix="/admin")
+    app.register_blueprint(examiner, url_prefix="/examiner")
 
     return app

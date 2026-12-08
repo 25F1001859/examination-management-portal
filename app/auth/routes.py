@@ -12,7 +12,8 @@ auth = Blueprint("auth", __name__)
 def get_dashboard_url(role):
     if role == "admin":
         return url_for("admin.dashboard")
-
+    if role == "examiner":
+        return url_for("examiner.dashboard")
     return url_for("main.index")
 
 
@@ -67,27 +68,20 @@ def login():
         user = User.query.filter_by(email=email).first()
 
         if user and check_password_hash(user.password, form.password.data):
-
             if user.role == "examiner" and user.status == "pending":
                 flash("Your examiner account is awaiting Admin approval.", "warning")
-
             elif user.status == "deactivated":
                 flash("Your account has been deactivated.", "danger")
-
             elif user.role == "examiner" and user.status != "approved":
                 flash("Your examiner account is not approved.", "danger")
-
             elif user.role in ["admin", "student"] and user.status != "active":
                 flash("Your account is not permitted to log in.", "danger")
-
             elif user.role not in ["admin", "examiner", "student"]:
                 flash("Invalid account role.", "danger")
-
             else:
                 login_user(user)
                 flash(f"Welcome, {user.name}!", "success")
                 return redirect(get_dashboard_url(user.role))
-
         else:
             flash("Invalid email or password.", "danger")
 
