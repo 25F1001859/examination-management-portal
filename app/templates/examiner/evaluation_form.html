@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Evaluate Student{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2>Evaluate Student</h2>
+                <hr>
+
+                <p><strong>Student:</strong> {{ booking.student.name }}</p>
+                <p><strong>Examination:</strong> {{ booking.slot.examination.name }}</p>
+                <p><strong>Date:</strong> {{ booking.slot.date.strftime("%d/%m/%y") }}</p>
+                <p><strong>Maximum Marks:</strong> {{ booking.slot.examination.max_marks }}</p>
+
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+
+                    <h5 class="mt-4 mb-3">Evaluation Criteria</h5>
+
+                    {% for rubric in rubrics %}
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <strong>{{ rubric.criterion_name }}</strong>
+                            <span class="text-muted">(Maximum: {{ rubric.max_marks }})</span>
+                        </label>
+
+                        {% if rubric.description %}
+                            <p class="small text-muted">{{ rubric.description }}</p>
+                        {% endif %}
+
+                        <input type="number" class="form-control" name="marks_{{ rubric.id }}" min="0" max="{{ rubric.max_marks }}" step="0.01" value="{{ request.form.get('marks_' ~ rubric.id, '') }}" required>
+                    </div>
+                    {% endfor %}
+
+                    <div class="mb-3">
+                        {{ form.remarks.label(class="form-label") }}
+                        {{ form.remarks(class="form-control", rows="4", placeholder="Enter feedback for the student") }}
+                        {% for error in form.remarks.errors %}
+                            <small class="text-danger">{{ error }}</small>
+                        {% endfor %}
+                    </div>
+
+                    {{ form.submit(class="btn btn-primary") }}
+                    <a href="{{ url_for('examiner.slot_students', slot_id=booking.slot_id) }}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

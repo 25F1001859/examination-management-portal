@@ -41,8 +41,23 @@
                     <td>
                         {% if booking.evaluation and booking.evaluation.published %}
                             <strong>{{ booking.evaluation.marks }}</strong> / {{ booking.slot.examination.max_marks }}
+
+                            <details class="mt-2">
+                                <summary class="small">View criterion marks</summary>
+                                {% for rubric in booking.slot.examination.rubrics %}
+                                    <div class="small mt-1">
+                                        {{ rubric.criterion_name }}:
+                                        {{ booking.evaluation.criterion_marks.get(rubric.id|string, 0) }}
+                                        / {{ rubric.max_marks }}
+                                    </div>
+                                {% endfor %}
+                            </details>
+
                             {% if booking.evaluation.remarks %}
-                                <div class="small text-muted">{{ booking.evaluation.remarks }}</div>
+                                <div class="small text-muted mt-2">
+                                    <strong>Examiner remarks:</strong>
+                                    {{ booking.evaluation.remarks }}
+                                </div>
                             {% endif %}
                         {% elif booking.evaluation %}
                             <span class="text-muted">Awaiting publication</span>

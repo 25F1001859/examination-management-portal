@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Booked Students{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Booked Students</h2>
+    <p class="text-muted">
+        {{ slot.examination.name }} |
+        {{ slot.date.strftime("%d/%m/%y") }} |
+        {{ slot.start_time.strftime("%H:%M") }} - {{ slot.end_time.strftime("%H:%M") }}
+    </p>
+
+    {% if bookings %}
+    <div class="table-responsive mt-3">
+        <table class="table table-bordered table-striped align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Student</th>
+                    <th>Email</th>
+                    <th>Booking Status</th>
+                    <th>Evaluation</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr>
+                    <td>{{ booking.student.name }}</td>
+                    <td>{{ booking.student.email }}</td>
+                    <td>
+                        {% if booking.status == "completed" %}
+                            <span class="badge bg-success">Completed</span>
+                        {% else %}
+                            <span class="badge bg-primary">Booked</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if booking.evaluation %}
+                            <strong>{{ booking.evaluation.marks }}</strong> / {{ slot.examination.max_marks }}
+                            <div class="small text-success">Published</div>
+                        {% else %}
+                            <span class="text-muted">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if booking.status == "booked" and not booking.evaluation %}
+                            <a href="{{ url_for('examiner.evaluate_booking', booking_id=booking.id) }}" class="btn btn-sm btn-primary">Evaluate</a>
+                        {% else %}
+                            <span class="text-muted">Completed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="alert alert-info">No students have booked this slot yet.</div>
+    {% endif %}
+
+    <a href="{{ url_for('examiner.slots') }}" class="btn btn-secondary mt-3">Back to Slots</a>
+</div>
+{% endblock %}

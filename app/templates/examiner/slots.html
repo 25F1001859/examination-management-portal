@@ -45,15 +45,18 @@
                         {% endif %}
                     </td>
                     <td>
-                        {% if not slot.examination.booking_start or now < slot.examination.booking_start %}
-                            <a href="{{ url_for('examiner.edit_slot', slot_id=slot.id) }}" class="btn btn-sm btn-warning">Edit</a>
-                            <form method="POST" action="{{ url_for('examiner.delete_slot', slot_id=slot.id) }}" class="d-inline">
-                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
-                            </form>
-                        {% else %}
-                            <span class="text-muted">Locked</span>
-                        {% endif %}
+                        <div class="d-flex flex-wrap gap-1">
+                            <a href="{{ url_for('examiner.slot_students', slot_id=slot.id) }}" class="btn btn-sm btn-primary">Students</a>
+                            {% if not slot.examination.booking_start or now < slot.examination.booking_start %}
+                                <a href="{{ url_for('examiner.edit_slot', slot_id=slot.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                                <form method="POST" action="{{ url_for('examiner.delete_slot', slot_id=slot.id) }}" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                </form>
+                            {% else %}
+                                <span class="text-muted small">Locked</span>
+                            {% endif %}
+                        </div>
                     </td>
                 </tr>
                 {% endfor %}
